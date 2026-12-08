@@ -60,7 +60,15 @@ document.querySelectorAll('.video-section').forEach(section => {
   const update = () => controls.forEach(button => {
     button.disabled = Number(button.dataset.videoDirection) < 0 ? track.scrollLeft < 2 : track.scrollLeft + track.clientWidth >= track.scrollWidth - 2;
   });
-  controls.forEach(button => button.addEventListener('click', () => track.scrollBy({ left: Number(button.dataset.videoDirection) * (track.querySelector('.video-card').getBoundingClientRect().width + parseFloat(getComputedStyle(track).gap)), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })));
+  controls.forEach(button => button.addEventListener('click', () => {
+    const gap = parseFloat(getComputedStyle(track).columnGap);
+    const pageWidth = track.clientWidth + gap;
+    const targetPage = Math.round(track.scrollLeft / pageWidth) + Number(button.dataset.videoDirection);
+    track.scrollTo({
+      left: targetPage * pageWidth,
+      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
+    });
+  }));
   track.addEventListener('scroll', update, {passive:true});
   window.addEventListener('resize', update);
   update();
