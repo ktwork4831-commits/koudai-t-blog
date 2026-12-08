@@ -243,7 +243,20 @@ const games = JSON.parse(await fs.readFile(path.join(src, 'data/games.json'), 'u
 const gameHistory = `<section class="section game-history"><div class="container">
 <div class="game-history-block"><p class="eyebrow">FAVORITES</p><h2>今までのゲームについて</h2><p class="games-intro">下記のゲームジャンルを好みます。</p><ul class="favorite-games">${games.favorites.map(name => `<li>${escapeHtml(name)}</li>`).join('')}</ul></div>
 </div></section>`;
-const aboutContent = `<section class="page-hero compact"><div class="container"><p class="eyebrow reveal">03 — ABOUT</p><h1 class="page-title reveal">ABOUT<span>.</span></h1></div></section>${gameHistory}`;
+const profile = [
+  ["Player Name：", "Koudai.T"],
+  ["好きなもの：", "ゲームと自然"],
+  ["弱点属性：", "激辛・寒冷"],
+  ["お気に入りの色：", "オレンジ、黒、白、グレー"],
+  ["生息地：", "暖かくて居心地のいい場所"],
+  ["人生の難易度：", "調整中"]
+];
+const aboutProfile = `<section class="section about-profile" aria-label="プロフィール"><div class="container">
+  <dl class="profile-list">
+    ${profile.map(([label, value]) => `<div><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd></div>`).join('\n    ')}
+  </dl>
+</div></section>`;
+const aboutContent = `<section class="page-hero compact"><div class="container"><p class="eyebrow reveal">03 — ABOUT</p><h1 class="page-title reveal">ABOUT<span>.</span></h1></div></section>${aboutProfile}${gameHistory}`;
 await fs.mkdir(path.join(dist, 'about'), { recursive: true });
 await fs.writeFile(path.join(dist, 'about', 'index.html'), layout({ title: 'ABOUT', description: 'KOUDAI.Tについて。', pathName: '/about/', active: 'ABOUT', content: aboutContent }));
 
