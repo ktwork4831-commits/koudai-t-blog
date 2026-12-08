@@ -215,7 +215,7 @@ const categories = [...new Set(posts.map(post => String(post.category || '').tri
 const latest = posts.slice(0, 6);
 const aboutHtml = markdownToHtml(about);
 const videoArchive = JSON.parse(await fs.readFile(path.join(src, 'data/youtube-archive.json'), 'utf8'));
-const videos = videoArchive.slice(0, 16);
+const videos = videoArchive.slice(0, 18);
 const videosPerPage = 6;
 const videoPages = [];
 for (let start = 0; start < videos.length; start += videosPerPage) {
