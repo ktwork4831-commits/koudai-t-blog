@@ -11,8 +11,6 @@ thumbnail: /assets/images/posts/heated-vest/front.webp
 description: "同僚にすすめられた電熱ベストを、冬の通勤や仕事中に使ってみた。首元の暖かさや、バッテリーで気になった点をまとめました。"
 ---
 
-※この記事にはアフィリエイト広告が含まれます。
-
 通勤中や仕事中の寒さ対策として、同僚におすすめされた電熱ベストを購入。
 
 ![購入した黒い電熱ベストの正面](/assets/images/posts/heated-vest/front.webp)
