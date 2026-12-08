@@ -149,3 +149,27 @@ h2 em { color: var(--orange); font-style: normal; }
 @media(max-width:800px) { .container.header-inner { width: min(calc(100% - 38px), var(--max)); } }
 .page-title.search-page-title { font-size: clamp(28px, 4.8vw, 64px); line-height: 1.4; letter-spacing: -.04em; word-break: keep-all; overflow-wrap: anywhere; }
 
+/* Clickable product photos and Amazon cards inside articles. */
+.affiliate-photo { max-width: 100%; margin: 32px 0; }
+.affiliate-photo-label { margin-bottom: 8px; color: var(--muted); font-size: .75em; }
+.affiliate-photo a,
+.amazon-product-card .product-image { display: block; }
+.affiliate-photo img,
+.amazon-product-card .product-image img { margin: 0; }
+.affiliate-photo a:focus-visible,
+.amazon-product-card a:focus-visible { outline: 2px solid var(--orange); outline-offset: 4px; }
+.amazon-product-card { grid-template-columns: minmax(0, 180px) minmax(0, 1fr); align-items: start; }
+.amazon-product-card-text { grid-template-columns: minmax(0, 1fr); }
+.amazon-product-details { min-width: 0; }
+.amazon-product-card .product-image { min-height: 0; }
+.amazon-product-card .product-image img { height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
+.amazon-product-card h3 { margin: 0 0 12px; }
+.amazon-product-card p.product-ad-label:not(.eyebrow) { color: var(--orange-soft); font-size: 13px; margin: 0 0 4px; }
+.amazon-product-card .amazon-product-button { color: var(--bg); font-size: 14px; text-decoration: none; letter-spacing: normal; }
+.amazon-product-card .amazon-product-button:hover { color: var(--orange); }
+.amazon-product-card p.amazon-disclosure:not(.eyebrow) { margin: 12px 0 0; font-size: 13px; }
+@media(max-width: 600px) {
+  .amazon-product-card { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .amazon-product-card .product-image { max-width: 220px; }
+}
+

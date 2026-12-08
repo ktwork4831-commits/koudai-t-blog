@@ -52,7 +52,37 @@ function youtubeId(url) {
   } catch { return ''; }
 }
 
-function markdownToHtml(markdown) {
+function amazonAffiliateUrl(value) {
+  try {
+    const url = new URL(value);
+    const isAmazon = /^(?:link\.amazon|amzn\.to|(?:www\.)?amazon\.(?:co\.jp|com))$/.test(url.hostname);
+    if (url.protocol === 'https:' && isAmazon && !url.username && !url.password) return escapeHtml(value);
+  } catch {}
+  return '';
+}
+
+function amazonProductCard(fields, thumbnail, url) {
+  const name = escapeHtml(fields.name || '商品名');
+  const image = fields.image || thumbnail;
+  const link = `href="${url}" target="_blank" rel="sponsored noopener noreferrer"`;
+  const photo = image
+    ? `<a class="product-image" ${link} aria-label="${name}をAmazonで見る（広告）"><img src="${escapeHtml(image)}" alt="${name}" loading="lazy"></a>`
+    : '';
+  const description = fields.description ? `<p>${inlineMarkdown(fields.description)}</p>` : '';
+  return `<aside class="product-card amazon-product-card${photo ? '' : ' amazon-product-card-text'}" aria-label="商品紹介（広告）">
+    ${photo}
+    <div class="amazon-product-details">
+      <p class="product-ad-label">広告</p>
+      <h3>${name}</h3>
+      ${description}
+      <a class="button amazon-product-button" ${link}>Amazonで購入する <span aria-hidden="true">↗</span></a>
+      <p class="amazon-disclosure">Amazonのアソシエイトとして、${escapeHtml(site.name)}は適格販売により収入を得ています。</p>
+    </div>
+  </aside>`;
+}
+
+function markdownToHtml(markdown, meta = {}) {
+  const affiliateUrl = amazonAffiliateUrl(meta['amazon-affiliate-url']);
   const lines = markdown.split(/\r?\n/);
   const html = [];
   let paragraph = [];
@@ -87,6 +117,21 @@ function markdownToHtml(markdown) {
     if (line.trim() === '```' || line.match(/^```(\w+)?/)) {
       flushParagraph(); flushList(); flushQuote(); flushTable(); code = line.slice(3).trim() || 'text'; list = []; continue;
     }
+    const affiliatePhoto = line.match(/^:::affiliate-photo\s+(.+)$/);
+    if (affiliatePhoto && meta.thumbnail) {
+      flushParagraph(); flushList(); flushQuote(); flushTable();
+      const alt = escapeHtml(affiliatePhoto[1].trim());
+      const image = `<img src="${escapeHtml(meta.thumbnail)}" alt="${alt}" loading="lazy">`;
+      if (affiliateUrl) {
+        html.push(`<figure class="affiliate-photo">
+          <figcaption class="affiliate-photo-label">広告 · Amazonで商品を見る</figcaption>
+          <a href="${affiliateUrl}" target="_blank" rel="sponsored noopener noreferrer" aria-label="${alt}をAmazonで見る（広告）">${image}</a>
+        </figure>`);
+      } else {
+        html.push(`<p>${image}</p>`);
+      }
+      continue;
+    }
     if (line.trim() === ':::product') {
       flushParagraph(); flushList(); flushQuote(); flushTable();
       const fields = {};
@@ -95,6 +140,10 @@ function markdownToHtml(markdown) {
         const field = lines[i].match(/^([\w-]+):\s*(.*)$/);
         if (field) fields[field[1]] = field[2];
         i += 1;
+      }
+      if (affiliateUrl) {
+        html.push(amazonProductCard(fields, meta.thumbnail, affiliateUrl));
+        continue;
       }
       html.push(`<aside class="product-card"><div class="product-image">${fields.image ? `<img src="${fields.image}" alt="${escapeHtml(fields.name || '商品画像')}" loading="lazy">` : '<span>PRODUCT</span>'}</div><div><p class="eyebrow">RECOMMENDED GEAR</p><h3>${escapeHtml(fields.name || '商品名')}</h3><p>${inlineMarkdown(fields.description || '')}</p><a class="text-link" href="${escapeHtml(fields.url || '#')}" target="_blank" rel="sponsored noopener noreferrer">商品を見る <span>↗</span></a></div></aside>`);
       continue;
@@ -149,7 +198,7 @@ const posts = [];
 for (const file of postFiles) {
   const raw = await fs.readFile(path.join(src, 'posts', file), 'utf8');
   const { meta, body } = parseFrontMatter(raw);
-  posts.push({ ...meta, tags: Array.isArray(meta.tags) ? meta.tags : [], body, html: markdownToHtml(body), reading: readingTime(body), file });
+  posts.push({ ...meta, tags: Array.isArray(meta.tags) ? meta.tags : [], body, html: markdownToHtml(body, meta), reading: readingTime(body), file });
 }
 posts.sort((a, b) => String(b.date).localeCompare(String(a.date)));
 

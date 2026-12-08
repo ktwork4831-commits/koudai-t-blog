@@ -61,6 +61,20 @@ url: https://example.com/
 :::
 ```
 
+### Amazonの商品写真と購入カード
+
+記事の先頭にある設定欄に `amazon-affiliate-url: https://link.amazon/...` を1回だけ書き、`thumbnail` に商品写真を指定します。前半に写真、末尾に商品カードを入れる場合は、本文のそれぞれの位置に次の記法を追加します。
+
+```text
+:::affiliate-photo 商品写真の説明
+
+:::product
+name: 商品名
+:::
+```
+
+写真とカードの購入ボタンに同じURLが使われ、「広告」の表示も付きます。カードに別の写真を使う場合は、商品ブロック内で `image:` を指定できます。
+
 ## Cloudflare Pages
 
 - GitHubリポジトリにこのフォルダを保存
